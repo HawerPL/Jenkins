@@ -1,7 +1,44 @@
 ---
 - name: Validate configuration
-  hosts: localhost
-  gather_facts: false
-  tasks:
-    - name: Validate inventory
-      ansible.builtin.include_tasks: tasks/validate.yml
+  ansible.builtin.include_tasks: validate.yml
+
+- name: Create Jenkins directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ jenkins_master_user_uid | default('1000') }}"
+    group: "{{ jenkins_master_user_gid | default('1000') }}"
+    mode: '0755'
+  loop:
+    - "{{ jenkins_master_deploy_dir }}"
+    - "{{ jenkins_master_jenkins_home }}"
+    - "{{ jenkins_master_jenkins_home }}/casc_configs"
+
+- name: Generate plugins.txt
+  ansible.builtin.template:
+    src: plugins.txt.j2
+    dest: "{{ jenkins_master_jenkins_home }}/plugins.txt"
+    mode: '0644'
+    owner: "1000"
+    group: "1000"
+  notify: Reinstall Jenkins plugins
+
+- name: Generate casc configs
+  ansible.builtin.template:
+    src: jenkins.yaml.j2
+    dest: "{{ jenkins_master_jenkins_home }}/casc_configs/jenkins.yaml"
+    mode: '0644'
+    owner: "1000"
+    group: "1000"
+
+- name: Deploy docker compose
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ jenkins_master_deploy_dir }}/docker-compose.yml"
+    mode: '0644'
+  notify: Restart Jenkins Master
+
+- name: Ensure Jenkins is running
+  community.docker.docker_compose_v2:
+    project_src: "{{ jenkins_master_deploy_dir }}"
+    state: present

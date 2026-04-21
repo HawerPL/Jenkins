@@ -1,0 +1,14 @@
+jenkins:
+  securityRealm:
+{% if jenkins_master_ldap_enabled %}
+    ldap:
+      configurations:
+      - server: "ldap://{{ jenkins_master_ldap_host }}:389"
+        rootDN: "{{ jenkins_master_ldap_base_dn }}"
+{% else %}
+    local:
+      allowsSignup: false
+      users:
+        - id: "{{ jenkins_master_admin_user }}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+{% endif %}

@@ -1,0 +1,12 @@
+services:
+    jenkins_master:
+        image: {{ jenkins_master_image }}
+        container_name: jenkins_master
+        ports: 
+            - {{ jenkins_master_port }}:8080
+        volumes:
+            - "{{ jenkins_master_jenkins_home }}:/var/jenkins_home/"
+        environment:
+            CASC_JENKINS_CONFIG: /var/jenkins_home/casc_configs/jenkins.yaml
+            JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+            JENKINS_ADMIN_PASSWORD: "{{ jenkins_master_admin_password }}"

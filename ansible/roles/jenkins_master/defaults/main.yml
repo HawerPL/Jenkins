@@ -1,1 +1,32 @@
 ---
+
+jenkins_master_plugins:
+  - configuration-as-code
+  - git
+  - workflow-aggregator
+  - credentials
+  - credentials-binding
+  - blueocean
+  - ldap
+  - role-strategy
+  - ssh-slaves
+  - ansible
+  - sonar
+  - timestamper
+  - ws-cleanup
+
+jenkins_master_image: "jenkins/jenkins:lts"
+jenkins_master_port: 8989
+jenkins_master_user_uid: 1000
+jenkins_master_user_gid: 1000
+
+jenkins_master_deploy_dir: "/home/jenkins"
+jenkins_master_jenkins_home: "{{ jenkins_master_deploy_dir }}/home"
+jenkins_master_casc_configs: "{{ jenkins_master_deploy_dir }}/casc"
+
+jenkins_master_admin_user: admin
+jenkins_master_admin_password: admin
+
+jenkins_master_ldap_enabled: false
+jenkins_master_ldap_host: openldap
+jenkins_master_ldap_base_dn: "dc=hawer,dc=pl"

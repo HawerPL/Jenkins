@@ -1,5 +1,10 @@
 ---
 - name: Check jenkins_master inventory
   ansible.builtin.assert:
-    that: groups['jenkins_master'] | lenght == 1
+    that: groups['jenkins_master'] | length == 1
     fail_msg: "Group jenkins_master required only one host!"
+
+- name: Check plugin list
+  ansible.builtin.assert:
+    that: "'configuration-as-code' in jenkins_master_plugins"
+    fail_msg: "This playbook supported only configuration-as-code. Plugin 'configuration-as-code' is required"

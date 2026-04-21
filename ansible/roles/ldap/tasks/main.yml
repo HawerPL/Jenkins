@@ -49,8 +49,6 @@
   ansible.builtin.template:
     src: docker-compose.yml.j2
     dest: "{{ ldap_deploy_dir }}/docker-compose.yml"
-    owner: "{{ ldap_user_uid | default('911') }}"
-    group: "{{ ldap_user_gid | default('911') }}"
     mode: '0644'
   notify: Restart LDAP
 

@@ -47,8 +47,6 @@ services:
         # fully-qualified domain name for the host.
         domainname: "{{ ldap_domain }}"
         hostname: "ldap-server"
-        networks:
-            - ldap_net
 {% if ldap_phpldapadmin_enabled %}
     phpldapadmin:
         image: "{{ ldap_phpldapadmin_image }}"
@@ -68,10 +66,4 @@ services:
             - "{{ ldap_phpldapadmin_port }}:8080"
         depends_on:
             - openldap
-        networks:
-            - ldap_net
 {% endif %}
-
-networks:
-  ldap_net:
-    name: ldap_net

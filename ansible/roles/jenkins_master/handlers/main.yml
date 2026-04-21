@@ -1,1 +1,21 @@
 ---
+- name: Reinstall Jenkins plugins
+  community.docker.docker_container:
+    name: jenkins-plugin-installer
+    image: "{{ jenkins_master_image }}"
+    command: >
+      jenkins-plugin-cli
+      --plugin-file /usr/share/jenkins/ref/plugins.txt
+      --plugin-download-directory /var/jenkins_home/plugins
+    volumes:
+      - "{{ jenkins_master_jenkins_home }}:/var/jenkins_home"
+      - "{{ jenkins_master_jenkins_home }}/plugins.txt:/usr/share/jenkins/ref/plugins.txt"
+    detach: false
+    cleanup: true
+  notify: Restart Jenkins Master
+
+- name: Restart Jenkins Master
+  community.docker.docker_compose_v2:
+    project_src: "{{ jenkins_master_deploy_dir }}"
+    state: present
+    recreate: always
