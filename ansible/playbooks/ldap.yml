@@ -1,0 +1,6 @@
+---
+- name: Deploy LDAP
+  hosts: ldap
+  roles:
+    # - common
+    - ldap

@@ -1,0 +1,9 @@
+*.vault
+.vault_pass*
+*.retry
+*.pem
+*.key
+**/vars/secrets.yml
+roles/vendor/
+*.log
+.venv/

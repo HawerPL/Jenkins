@@ -1,0 +1,6 @@
+---
+- name: Deploy Jenkins
+  hosts: jenkins_master
+  roles:
+    # - common
+    - jenkins_master

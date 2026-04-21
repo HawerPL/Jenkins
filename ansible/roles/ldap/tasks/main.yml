@@ -1,0 +1,60 @@
+---
+- name: Validate configuration
+  ansible.builtin.include_tasks: validate.yml
+
+- name: Create LDAP directiories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ldap_user_uid | default('911') }}"
+    group: "{{ ldap_user_gid | default('911') }}"
+    mode: '0755'
+  loop:
+    - "{{ ldap_deploy_dir }}"
+    - "{{ ldap_data_path }}"
+    - "{{ ldap_config }}"
+    - "{{ ldap_certs }}"
+    - "{{ ldap_bootstrap_path }}"
+
+- name: Generate hash SSHA for users
+  ansible.builtin.shell: |
+    python3 -c "
+    import hashlib, os, base64;
+    salt = os.urandom(4);
+    h = hashlib.sha1('{{ item.plain_password }}'.encode() + salt);
+    print('{SSHA}' + base64.b64encode(h.digest() + salt).decode())
+    "
+  register: hashed_results
+  loop: "{{ ldap_users }}"
+  changed_when: false
+
+- name: Build users with hashes
+  ansible.builtin.set_fact:
+    ldap_users_with_hashes: >-
+      {{
+        ldap_users_with_hashes | default([]) +
+        [ item.item | combine({'password': item.stdout}) ]
+      }}
+  loop: "{{ hashed_results.results }}"
+
+- name: Create bootstrap.ldif
+  ansible.builtin.template:
+    src: bootstrap.ldif.j2
+    dest: "{{ ldap_bootstrap_path }}/bootstrap.ldif"
+    owner: "{{ ldap_user_uid | default('911') }}"
+    group: "{{ ldap_user_gid | default('911') }}"
+    mode: '0644'
+
+- name: Deploy docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ ldap_deploy_dir }}/docker-compose.yml"
+    owner: "{{ ldap_user_uid | default('911') }}"
+    group: "{{ ldap_user_gid | default('911') }}"
+    mode: '0644'
+  notify: Restart LDAP
+
+- name: Ensure OpenLDAP is running
+  community.docker.docker_compose_v2:
+    project_src: "{{ ldap_deploy_dir }}"
+    state: present

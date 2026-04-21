@@ -1,0 +1,77 @@
+services:
+    openldap: 
+        image: "{{ ldap_image }}"
+        container_name: openldap
+        environment:
+            LDAP_LOG_LEVEL: "256"
+            LDAP_ORGANISATION: "{{ ldap_organisation }}"
+            LDAP_DOMAIN: "{{ ldap_domain }}"
+            LDAP_BASE_DN: "{{ ldap_base_dn }}"
+            LDAP_ADMIN_PASSWORD: "{{ ldap_admin_password }}"
+            LDAP_CONFIG_PASSWORD: "{{ ldap_config_password }}"
+            LDAP_READONLY_USER: "{{ ldap_readonly_user }}"
+            LDAP_READONLY_USER_USERNAME: "{{ ldap_readonly_user_username }}"
+            LDAP_READONLY_USER_PASSWORD: "{{ ldap_readonly_user_password }}"
+            LDAP_RFC2307BIS_SCHEMA: "false"
+            LDAP_BACKEND: "mdb"
+            LDAP_TLS: "{{ ldap_tls }}"
+            LDAP_TLS_CRT_FILENAME: "ldap.crt"
+            LDAP_TLS_KEY_FILENAME: "ldap.key"
+            LDAP_TLS_DH_PARAM_FILENAME: "dhparam.pem"
+            LDAP_TLS_CA_CRT_FILENAME: "ca.crt"
+            LDAP_TLS_ENFORCE: "{{ ldap_tls_enforce }}"
+            LDAP_TLS_CIPHER_SUITE: "{{ ldap_tls_cipher_suite }}"
+            LDAP_TLS_VERIFY_CLIENT: "{{ ldap_tls_verify_client }}"
+            LDAP_REPLICATION: "{{ ldap_replication }}"
+            #LDAP_REPLICATION_CONFIG_SYNCPROV: 'binddn="cn=admin,cn=config" bindmethod=simple credentials="$$LDAP_CONFIG_PASSWORD" searchbase="cn=config" type=refreshAndPersist retry="60 +" timeout=1 starttls=critical'
+            #LDAP_REPLICATION_DB_SYNCPROV: 'binddn="cn=admin,$$LDAP_BASE_DN" bindmethod=simple credentials="$$LDAP_ADMIN_PASSWORD" searchbase="$$LDAP_BASE_DN" type=refreshAndPersist interval=00:00:00:10 retry="60 +" timeout=1 starttls=critical'
+            #LDAP_REPLICATION_HOSTS: "#PYTHON2BASH:['ldap://ldap.example.org','ldap://ldap2.example.org']"
+            KEEP_EXISTING_CONFIG: "{{ ldap_keep_existing_config }}"
+            LDAP_REMOVE_CONFIG_AFTER_SETUP: "{{ ldap_remove_config_after_setup }}"
+            LDAP_SSL_HELPER_PREFIX: "{{ ldap_ssl_helper_prefix }}"
+        tty: true
+        stdin_open: true
+        command: "--copy-service"
+        volumes:
+            - "{{ ldap_data_path }}:/var/lib/ldap"
+            - "{{ ldap_config }}:/etc/ldap/slapd.d"
+            - "{{ ldap_bootstrap_path }}/bootstrap.ldif:/container/service/slapd/assets/config/bootstrap/ldif/50-bootstrap.ldif:ro"
+{% if ldap_tls %}
+            - "{{ ldap_certs }}:/container/service/slapd/assets/certs/"
+{% endif %}
+        ports:
+            - "{{ ldap_port }}:389"
+            - "{{ ldap_secure_port }}:636"
+        # For replication to work correctly, domainname and hostname must be
+        # set correctly so that "hostname"."domainname" equates to the
+        # fully-qualified domain name for the host.
+        domainname: "{{ ldap_domain }}"
+        hostname: "ldap-server"
+        networks:
+            - ldap_net
+{% if ldap_phpldapadmin_enabled %}
+    phpldapadmin:
+        image: "{{ ldap_phpldapadmin_image }}"
+        container_name: phpldapadmin
+        environment:
+            APP_KEY: "{{ ldap_phpldapadmin_app_key }}" 
+            LDAP_CACHE: false
+            CACHE_DRIVER: file
+            APP_TIMEZONE: {{ ldap_timezone }}
+            LDAP_HOST: openldap
+            LDAP_BASE_DN: "{{ ldap_base_dn }}"
+            LDAP_USERNAME: cn=admin,{{ ldap_base_dn }}
+            LDAP_PASSWORD: "{{ ldap_admin_password }}"
+            LDAP_ALLOW_GUEST: true
+            LDAP_PORT: "389"
+        ports:
+            - "{{ ldap_phpldapadmin_port }}:8080"
+        depends_on:
+            - openldap
+        networks:
+            - ldap_net
+{% endif %}
+
+networks:
+  ldap_net:
+    name: ldap_net

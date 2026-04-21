@@ -1,0 +1,5 @@
+---
+- name: Check number of ldap hosts
+  ansible.builtin.assert:
+    that: groups['ldap'] | length == 1
+    fail_msg: "Group ldap requires exactly one host!"

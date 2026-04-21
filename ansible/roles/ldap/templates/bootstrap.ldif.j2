@@ -1,0 +1,36 @@
+# Organizational unit
+dn: ou=users,{{ ldap_base_dn }}
+objectClass: organizationalUnit
+ou: users
+
+dn: ou=groups,{{ ldap_base_dn }}
+objectClass: organizationalUnit
+ou: groups
+
+# Groups
+{% for group in ldap_groups %}
+dn: cn={{ group.name }},ou=groups,{{ ldap_base_dn }}
+objectClass: groupOfUniqueNames
+cn: {{ group.name }}
+{% for member in group.members %}
+uniqueMember: uid={{ member }},ou=users,{{ ldap_base_dn }}
+{% endfor %}
+
+{% endfor %}
+
+# Users
+{% for user in ldap_users_with_hashes %}
+dn: uid={{ user.username }},ou=users,{{ ldap_base_dn }}
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: {{ user.username }}
+cn: {{ user.cn }}
+sn: {{ user.sn }}
+mail: {{ user.mail }}
+uidNumber: {{ user.uid_number }}
+gidNumber: {{ user.gid_number }}
+homeDirectory: /home/{{ user.username }}
+userPassword: {{ user.password }}
+
+{% endfor %}

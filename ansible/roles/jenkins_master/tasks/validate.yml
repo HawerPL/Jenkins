@@ -1,0 +1,5 @@
+---
+- name: Check jenkins_master inventory
+  ansible.builtin.assert:
+    that: groups['jenkins_master'] | lenght == 1
+    fail_msg: "Group jenkins_master required only one host!"
