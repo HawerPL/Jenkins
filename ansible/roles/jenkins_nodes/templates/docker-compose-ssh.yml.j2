@@ -1,0 +1,11 @@
+services:
+    jenkins-agent:
+        image: {{ jenkins_nodes_ssh_image }}
+        container_name: "jenkins-agent-{{ inventory_hostname }}"
+        environment:
+            JENKINS_AGENT_SSH_PUBKEY: {{ jenkins_nodes_ssh_pubkey }}
+        volumes: 
+            - "{{ jenkins_nodes_remote_fs }}:/home/jenkins"
+        ports:
+            - {{ jenkins_nodes_ssh_port | default('2222')}}:22
+        restart: unless-stopped

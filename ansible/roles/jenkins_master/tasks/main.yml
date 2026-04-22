@@ -13,6 +13,7 @@
     - "{{ jenkins_master_deploy_dir }}"
     - "{{ jenkins_master_jenkins_home }}"
     - "{{ jenkins_master_jenkins_home }}/casc_configs"
+    - "{{ jenkins_master_jenkins_home }}/.ssh"
 
 - name: Generate plugins.txt
   ansible.builtin.template:
@@ -30,6 +31,16 @@
     mode: '0644'
     owner: "1000"
     group: "1000"
+
+- name: Generate Jenkins SSH keypair
+  community.crypto.openssh_keypair:
+    path: "{{ jenkins_master_jenkins_home }}/.ssh/jenkins_agent"
+    type: rsa
+    size: 4096
+    owner: "{{ jenkins_master_user_uid | default('1000') }}"
+    group: "{{ jenkins_master_user_gid | default('1000') }}"
+    mode: '0600'
+  register: jenkins_ssh_keypair
 
 - name: Deploy docker compose
   ansible.builtin.template:

@@ -1,1 +1,22 @@
 ---
+- name: Validate configuration
+  ansible.builtin.include_tasks: validate.yml
+
+- name: Create Jenkins directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ jenkins_nodes_user_uid | default('1000') }}"
+    group: "{{ jenkins_nodes_user_gid | default('1000') }}"
+    mode: '0755'
+  loop:
+    - "{{ jenkins_nodes_deploy_dir }}"
+    - "{{ jenkins_nodes_remote_fs }}"
+
+- name: Deploy agents
+  ansible.builtin.include_tasks: "node_ssh.yml"
+  when: inventory_hostname in groups['jenkins_nodes_ssh']
+
+- name: Deploy agents
+  ansible.builtin.include_tasks: "node_ssh.yml"
+  when: inventory_hostname in groups['jenkins_nodes_jnlp']

@@ -1,6 +1,10 @@
 ---
+# - name: Deploy Jenkins
+#   hosts: jenkins_master
+#   roles:
+#     - jenkins_master
+
 - name: Deploy Jenkins
-  hosts: jenkins_master
+  hosts: jenkins_nodes
   roles:
-    # - common
-    - jenkins_master
+    - jenkins_nodes

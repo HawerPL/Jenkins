@@ -1,1 +1,11 @@
 ---
+jenkins_nodes_deploy_dir: /home/jenkins_node
+jenkins_nodes_ssh_image: jenkins/ssh-agent:jdk21
+jenkins_nodes_jnlp_image: jenkins/inbound-agent:jdk21
+
+jenkins_nodes_remote_fs: /home/jenkins_node/data
+jenkins_nodes_ssh_port: 2229
+jenkins_nodes_user_uid: 1000
+jenkins_nodes_user_gid: 1000
+
+jenkins_nodes_ssh_pubkey: ""

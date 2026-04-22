@@ -1,0 +1,14 @@
+services:
+    jenkins-agent:
+        image: {{  }}
+        container_name: "jenkins-agent-{{ inventory_hostname }}"
+        environment:
+            JENKINS_URL: "http://{{ groups['jenkins_master'][0] }}:{{ jenkins_master_port }}"
+            JENKINS_SECRET: "{{ jenkins_node_secret }}"
+            JENKINS_AGENT_NAME: "{{ inventory_hostname }}"
+            JENKINS_AGENT_WORKDIR: "/home/jenkins"
+        volumes: 
+            - "{{ jenkins_nodes_remote_fs }}:/home/jenkins"
+        ports:
+            - {{ jenkins_nodes_ssh_port | default('2222')}}:22
+        restart: unless-stopped

@@ -1,0 +1,22 @@
+- name: Check if public key is in hostvars
+  ansible.builtin.set_fact:
+    jenkins_nodes_ssh_pubkey: "{{ hostvars[groups['jenkins_master'][0]]['jenkins_ssh_keypair']['public_key'] }}"
+  when: hostvars[groups['jenkins_master'][0]]['jenkins_ssh_keypair'] is defined
+
+- name: Read public key from disk if not in hostvars
+  ansible.builtin.slurp:
+    src: "{{ jenkins_master_jenkins_home }}/.ssh/jenkins_agent.pub"
+  delegate_to: "{{ groups['jenkins_master'][0] }}"
+  register: jenkins_pubkey_raw
+  when: jenkins_nodes_ssh_pubkey | default('') | length == 0
+  ignore_errors: true
+
+- name: Set public key from disk
+  ansible.builtin.set_fact:
+    jenkins_nodes_ssh_pubkey: "{{ jenkins_pubkey_raw.content | b64decode | trim }}"
+  when: jenkins_nodes_ssh_pubkey | default('') | length == 0
+
+- name: Assert public key is available
+  ansible.builtin.assert:
+    that: jenkins_nodes_ssh_pubkey | length > 0
+    fail_msg: "SSH key not found! Run role jenkins_master before this role."

@@ -1,0 +1,11 @@
+- name: Deploy docker compose
+  ansible.builtin.template:
+    src: docker-compose-jnlp.yml.j2
+    dest: "{{ jenkins_master_deploy_dir }}/docker-compose.yml"
+    mode: '0644'
+  notify: Restart Jenkins node
+
+- name: Ensure Jenkins is running
+  community.docker.docker_compose_v2:
+    project_src: "{{ jenkins_master_deploy_dir }}"
+    state: present
